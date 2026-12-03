@@ -208,6 +208,22 @@ function getDefaultTabIndex(folderId) {
     }
 }
 
+const adminDefaultTabIndexes = {
+    programs: 0,
+    guide: 1,
+    channels: 2,
+    recordings: 3,
+    schedule: 4,
+    series: 5
+};
+
+function getAdminDefaultTabIndex() {
+    return ServerConnections.currentApiClient()
+        .getLiveTvInfo()
+        .then(info => adminDefaultTabIndexes[info?.DefaultTab] ?? 0)
+        .catch(() => 0);
+}
+
 export default function (view, params) {
     function enableFullRender() {
         return new Date().getTime() - lastFullRender > 3e5;
@@ -330,6 +346,7 @@ export default function (view, params) {
     }
 
     let isViewRestored;
+    let adminDefaultTabPromise = null;
     const self = this;
     let currentTabIndex = parseInt(params.tab || getDefaultTabIndex('livetv'), 10);
     let initialTabIndex = currentTabIndex;
@@ -367,16 +384,27 @@ export default function (view, params) {
     const renderedTabs = [];
     view.addEventListener('viewbeforeshow', function (evt) {
         isViewRestored = evt.detail.isRestored;
+
+        // Só busca o padrão do admin se a URL e o usuário não definiram uma aba
+        const hasExplicitTab = params.tab != null || !!userSettings.get('landing-livetv');
+        adminDefaultTabPromise = (!isViewRestored && !hasExplicitTab) ? getAdminDefaultTabIndex() : null;
+
         initTabs();
     });
-    view.addEventListener('viewshow', function (evt) {
+    view.addEventListener('viewshow', async function (evt) {
         isViewRestored = evt.detail.isRestored;
 
+        inputManager.on(window, onInputCommand);
+
         if (!isViewRestored) {
+            if (adminDefaultTabPromise) {
+                initialTabIndex = await adminDefaultTabPromise;
+                currentTabIndex = initialTabIndex;
+                adminDefaultTabPromise = null;
+            }
+
             mainTabsManager.selectedTabIndex(initialTabIndex);
         }
-
-        inputManager.on(window, onInputCommand);
     });
     view.addEventListener('viewbeforehide', function () {
         if (currentTabController?.onHide) {
