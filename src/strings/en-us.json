@@ -814,6 +814,8 @@
     "LabelKodiMetadataUser": "Save user watch data to NFO files for",
     "LabelKodiMetadataUserHelp": "Save watch data to NFO files for other applications to use.",
     "LabelLanguage": "Language",
+    "LabelDefaultLiveTvTab": "Default Live TV tab",
+    "LabelDefaultLiveTvTabHelp": "Select the tab that should be displayed first when opening Live TV.",
     "LabelLanNetworks": "LAN networks",
     "LabelLevel": "Level",
     "LabelLibraryPageSize": "Library page size",

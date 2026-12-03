@@ -26,6 +26,7 @@ import { queryClient } from 'utils/query/queryClient';
 import { ActionData } from 'types/actionData';
 
 const CONFIG_KEY = 'livetv';
+type LiveTvOptionsWithDefaultTab = LiveTvOptions & { DefaultTab?: string };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
     const api = ServerConnections.getApi();
@@ -37,7 +38,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         .updateNamedConfiguration({ key: CONFIG_KEY, body: data });
 
     void queryClient.invalidateQueries({
-        queryKey: [ QUERY_KEY, CONFIG_KEY ]
+        queryKey: [QUERY_KEY, CONFIG_KEY]
     });
 
     return {
@@ -48,10 +49,9 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 export const Component = () => {
     const navigation = useNavigation();
     const actionData = useActionData() as ActionData | undefined;
-    const { data: initialConfig, isPending, isError } = useNamedConfiguration<LiveTvOptions>(CONFIG_KEY);
-    const [ config, setConfig ] = useState<LiveTvOptions | null>(null);
-    const [ prePaddingMinutes, setPrePaddingMinutes ] = useState('');
-    const [ postPaddingMinutes, setPostPaddingMinutes ] = useState('');
+    const { data: initialConfig, isPending, isError } = useNamedConfiguration<LiveTvOptionsWithDefaultTab>(CONFIG_KEY);
+    const [config, setConfig] = useState<LiveTvOptionsWithDefaultTab | null>(null); const [prePaddingMinutes, setPrePaddingMinutes] = useState('');
+    const [postPaddingMinutes, setPostPaddingMinutes] = useState('');
     const isSubmitting = navigation.state === 'submitting';
     const submit = useSubmit();
 
@@ -65,7 +65,7 @@ export const Component = () => {
                 setPostPaddingMinutes((initialConfig.PostPaddingSeconds / 60).toString());
             }
         }
-    }, [ initialConfig, config ]);
+    }, [initialConfig, config]);
 
     const onPrePaddingMinutesChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         setPrePaddingMinutes(e.target.value);
@@ -73,7 +73,7 @@ export const Component = () => {
             ...config,
             PrePaddingSeconds: parseInt(e.target.value, 10) * 60
         });
-    }, [ config ]);
+    }, [config]);
 
     const onPostPaddingMinutesChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         setPostPaddingMinutes(e.target.value);
@@ -81,21 +81,21 @@ export const Component = () => {
             ...config,
             PostPaddingSeconds: parseInt(e.target.value, 10) * 60
         });
-    }, [ config ]);
+    }, [config]);
 
     const onChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         setConfig({
             ...config,
             [e.target.name]: e.target.value
         });
-    }, [ config ]);
+    }, [config]);
 
     const onCheckboxChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         setConfig({
             ...config,
             [e.target.name]: e.target.checked
         });
-    }, [ config ]);
+    }, [config]);
 
     const showRecordingPathPicker = useCallback(() => {
         const picker = new DirectoryBrowser();
@@ -113,7 +113,7 @@ export const Component = () => {
             },
             validateWriteable: true
         });
-    }, [ config ]);
+    }, [config]);
 
     const showMovieRecordingPathPicker = useCallback(() => {
         const picker = new DirectoryBrowser();
@@ -131,7 +131,7 @@ export const Component = () => {
             },
             validateWriteable: true
         });
-    }, [ config ]);
+    }, [config]);
 
     const showSeriesRecordingPathPicker = useCallback(() => {
         const picker = new DirectoryBrowser();
@@ -149,7 +149,7 @@ export const Component = () => {
             },
             validateWriteable: true
         });
-    }, [ config ]);
+    }, [config]);
 
     const showPostProcessorPicker = useCallback(() => {
         const picker = new DirectoryBrowser();
@@ -167,7 +167,7 @@ export const Component = () => {
             },
             validateWriteable: true
         });
-    }, [ config ]);
+    }, [config]);
 
     const onSubmit = useCallback((e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -177,7 +177,7 @@ export const Component = () => {
                 { method: 'post', encType: 'application/json' }
             );
         }
-    }, [ config, submit ]);
+    }, [config, submit]);
 
     if (isPending || !config) {
         return <Loading />;
@@ -235,6 +235,22 @@ export const Component = () => {
                                 <MenuItem value='12'>12</MenuItem>
                                 <MenuItem value='13'>13</MenuItem>
                                 <MenuItem value='14'>14</MenuItem>
+                            </TextField>
+
+                            <TextField
+                                select
+                                name='DefaultTab'
+                                label={globalize.translate('LabelDefaultLiveTvTab')}
+                                helperText={globalize.translate('LabelDefaultLiveTvTabHelp')}
+                                value={config.DefaultTab || 'programs'}
+                                onChange={onChange}
+                            >
+                                <MenuItem value='programs'>{globalize.translate('Programs')}</MenuItem>
+                                <MenuItem value='guide'>{globalize.translate('Guide')}</MenuItem>
+                                <MenuItem value='channels'>{globalize.translate('Channels')}</MenuItem>
+                                <MenuItem value='recordings'>{globalize.translate('Recordings')}</MenuItem>
+                                <MenuItem value='schedule'>{globalize.translate('Schedule')}</MenuItem>
+                                <MenuItem value='series'>{globalize.translate('Series')}</MenuItem>
                             </TextField>
 
                             <TextField
